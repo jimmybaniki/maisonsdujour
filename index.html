@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAISONSDUJOUR - Catalogue de la Semaine</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuration de la police Inter */
+        html { font-family: 'Inter', sans-serif; }
+        /* Style pour conserver les sauts de ligne dans la description */
+        .whitespace-pre-wrap { white-space: pre-wrap; }
+    </style>
+    <script>
+        // --- DONNÉES ET LOGIQUE POUR LE CATALOGUE EN VEDETTE ---
+
+        // Données des 10 propriétés mises en avant (à modifier chaque semaine)
+        const featuredProperties = [
+            // Texte par défaut fourni par l'utilisateur, légèrement adapté
+            { id: 'FP01', title: "Maisonnette Familiale", district: "Mont-Amba", commune: "Limete", description: "CHAMBRE SALON CUISINE À LIMETE RÉSIDENTIEL.\nLOYER 80$\nGARANTIE 3+1\nEMPLACEMENT IDÉAL\n2ème parcelle après macadam\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 80, isHouse: true },
+            { id: 'FP02', title: "Appartement Standard", district: "Lukunga", commune: "Gombe", description: "STUDIO CONFORTABLE À GOMBE CENTRALE.\nLOYER 450$\nGARANTIE 3+1\nQuartier d'affaires\nSécurité renforcée 24/7\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 450, isHouse: false },
+            { id: 'FP03', title: "Studio Économique", district: "Tshangu", commune: "Masina", description: "STUDIO INDÉPENDANT À MASINA KINTAMU.\nLOYER 40$\nGARANTIE 2+1\nBon voisinage\nProche marché de Masina\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 40, isHouse: false },
+            { id: 'FP04', "title": "Villa 4 Chambres", district: "Funa", commune: "Kalamu", description: "GRANDE VILLA MODERNE 4 CHAMBRES SALON.\nLOYER 1200$\nGARANTIE 6+1\nEMPLACEMENT TOP SÉCURISÉ\nAvec parking privé 3 voitures\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 1200, isHouse: true },
+            { id: 'FP05', title: "Duplex 3 Pièces", district: "Lukunga", commune: "Ngaliema", description: "DUPLEX SPACIEUX 3 PIÈCES À NGALIEMA.\nLOYER 350$\nGARANTIE 3+1\nVue imprenable sur le fleuve\nQuartier résidentiel calme\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 350, isHouse: false },
+            { id: 'FP06', title: "Maison 2 Chambres", district: "Mont-Amba", commune: "Matete", description: "MAISON 2 CHAMBRES SALON À MATETE.\nLOYER 100$\nGARANTIE 3+1\nEau et électricité OK\nAccès facile route principale\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 100, isHouse: true },
+            { id: 'FP07', title: "Appartement de luxe", district: "Lukunga", commune: "Kinshasa", description: "APPARTEMENT GRAND STANDING C/KINSHASA.\nLOYER 800$\nGARANTIE 4+1\nImmeuble neuf avec ascenseur\nSécurité 24/7. Proche Ambassade\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 800, isHouse: false },
+            { id: 'FP08', title: "Petit F3", district: "Funa", commune: "Bandalungwa", description: "PETIT F3 2 CHAMBRES À BANDAL RUE 1.\nLOYER 70$\nGARANTIE 2+1\nProche arrêt de bus\nQuartier populaire et vivant\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 70, isHouse: false },
+            { id: 'FP09', title: "Grande Maison", district: "Tshangu", commune: "Kimbanseke", description: "GRANDE MAISON EN LOCATION À KIMBANSEKE.\nLOYER 150$\nGARANTIE 3+1\nPour grande famille\nTerrain spacieux clôturé\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 150, isHouse: true },
+            { id: 'FP10', title: "Studio Indépendant", district: "Mont-Amba", commune: "Kisenso", description: "STUDIO NEUF MODERNE À KISENSO.\nLOYER 50$\nGARANTIE 2+1\nFinitions soignées\nBonne aération et lumière\nDÉJÀ VIDE OFUTI OKOTI\nPLUS D'INFOS", price: 50, isHouse: false },
+        ];
+        
+        // Numéro de téléphone WhatsApp pour la mise en relation
+        const WHATSAPP_NUMBER = '243978415814'; // Sans le '+'
+
+        // Fonction principale pour gérer l'appel à l'action et la redirection WhatsApp
+        function orderCommissionnaireNumber(propertyRef, commissionPrice = 3) {
+            const messageBox = document.getElementById('message-box');
+            
+            // 1. Afficher la notification de préparation
+            messageBox.classList.remove('hidden');
+            messageBox.innerHTML = `
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg shadow-md mb-6 transition-opacity duration-300" role="alert">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium text-blue-800">
+                                Préparation de la mise en relation exclusive...
+                            </p>
+                            <p class="text-xs text-blue-700 mt-1">
+                                Coût du service : <span class="font-bold text-red-500">${commissionPrice}$</span>. Redirection vers WhatsApp dans un instant.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            messageBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // 2. Préparer le message WhatsApp professionnel
+            const whatsappMessage = encodeURIComponent(
+                `Bonjour MAISONSDUJOUR, je souhaite procéder au paiement de ${commissionPrice}$ pour la mise en relation exclusive avec le commissionnaire en charge de la propriété référencée : (Ref: ${propertyRef}). Merci de m'indiquer la procédure de paiement pour débloquer le contact.`
+            );
+
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`;
+            
+            // 3. Redirection avec un léger délai pour l'expérience utilisateur
+            setTimeout(() => {
+                 window.open(whatsappUrl, '_blank');
+                 // Masquer la notification après la tentative de redirection
+                 messageBox.classList.add('hidden'); 
+            }, 1500); // 1.5 secondes de délai
+        }
+
+        // Fonction pour générer le HTML des 10 propriétés en vedette
+        function renderFeaturedProperties() {
+            const container = document.getElementById('featured-catalogue');
+            if (!container) return;
+
+            let htmlContent = '';
+            
+            htmlContent += `<h3 class="text-3xl font-bold text-gray-700 mb-8 border-b border-gray-200 pb-3">🔥 10 Propriétés à la Une cette Semaine</h3>`;
+
+            // Grille pour afficher 4 colonnes sur grand écran
+            htmlContent += `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">`;
+
+            featuredProperties.forEach(prop => {
+                const icon = prop.isHouse ? '🏠' : '🏢';
+                const priceDisplay = prop.price >= 500 ? 'text-red-600' : 'text-emerald-600';
+
+                htmlContent += `
+                    <div id="prop-${prop.id}" class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition duration-300 relative">
+                        <!-- Placeholder Photo/Vidéo -->
+                        <div class="h-40 bg-gray-200 flex items-center justify-center text-gray-600 font-semibold text-base border-b border-gray-300">
+                            <span class="text-2xl mr-2">${icon}</span> Groupe Photo / Vidéo
+                        </div>
+                        <p class="absolute top-0 right-0 bg-emerald-600 text-white text-xs font-bold py-1 px-3 rounded-bl-lg">Réf: ${prop.id}</p>
+                        
+                        <div class="p-4">
+                            <h4 class="text-xl font-bold text-gray-900 mb-2">
+                                ${prop.title}
+                            </h4>
+                            
+                            <!-- Texte de la Description (avec préservation des sauts de ligne) -->
+                            <p class="text-sm text-gray-700 mb-4 leading-relaxed border-l-2 border-emerald-400 pl-3 whitespace-pre-wrap">
+                                ${prop.description}
+                            </p>
+
+                            <!-- Prix & Localisation -->
+                            <div class="mb-4 pt-2 border-t border-gray-100">
+                                <span class="text-2xl font-extrabold ${priceDisplay}">${prop.price}$</span>
+                                <span class="text-xs text-gray-500 ml-2">/mois</span>
+                                <p class="text-xs text-gray-500 mt-1">📍 ${prop.commune}, ${prop.district}</p>
+                            </div>
+
+                            <!-- Appel à l'Action: Mise à jour du libellé et de l'appel de fonction -->
+                            <button onclick="orderCommissionnaireNumber('${prop.id}', 3)"
+                                    class="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition duration-300 shadow-md shadow-red-300 transform hover:scale-[1.01] flex items-center justify-center space-x-2">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.101 6.101l.772-1.548a1 1 0 011.06-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
+                                <span>Commander le numéro (<span class="font-extrabold">$3</span>)</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            htmlContent += `</div>`;
+            container.innerHTML = htmlContent;
+        }
+
+        // --- DONNÉES ET LOGIQUE POUR LA RECHERCHE PAR DISTRICT (Étendue à 10 résultats) ---
+        
+        // Fonction pour générer 10 propriétés simulées basées sur la commune
+        const mockCommuneHouses = (commune) => {
+            const baseRef = commune.slice(0, 3).toUpperCase();
+            const types = ['Maison', 'Appartement', 'Studio', 'Duplex', 'Villa'];
+            const houses = [];
+
+            for (let i = 1; i <= 10; i++) {
+                const houseType = types[i % types.length];
+                // Augmenter les prix pour Gombe pour simuler le marché
+                let basePrice = (i * 50) + 50; 
+                let price = (commune === 'Gombe' && basePrice < 500) ? basePrice * 3 : basePrice;
+                if (price < 50) price = 50; // Prix minimum
+
+                const bedrooms = (houseType === 'Studio') ? 1 : (houseType === 'Villa' ? 4 + (i % 3) : 2 + (i % 3));
+                const roomsText = bedrooms > 1 ? `${bedrooms} Chambres` : '1 Chambre';
+
+                houses.push({
+                    id: `${baseRef}-${String(i).padStart(3, '0')}`, // ex: LIM-001
+                    title: `${houseType} ${roomsText}`,
+                    bedrooms: bedrooms,
+                    price: price,
+                    type: houseType,
+                    description: `Opportunité exclusive à ${commune}. ${houseType} avec des finitions de qualité supérieure. Proximité immédiate des commodités et transports. Prête à emménager. GARANTIE: 3+1.`,
+                });
+            }
+            return houses;
+        };
+
+        // Fonction pour gérer le changement dans les menus déroulants
+        function displayCommuneHouses(districtName, selectElement) {
+            const communeName = selectElement.value;
+            const resultDisplay = document.getElementById('result-display');
+
+            // Si l'option par défaut est sélectionnée, masquer le panneau de résultats
+            if (communeName === "") {
+                resultDisplay.classList.add('hidden');
+                return;
+            }
+
+            const houses = mockCommuneHouses(communeName);
+            let housesHtml = '';
+
+            houses.forEach(house => {
+                const icon = house.type === 'Maison' || house.type === 'Villa' ? '🏠' : (house.type === 'Appartement' || house.type === 'Duplex' ? '🏢' : '🛏️');
+                const priceDisplay = house.price >= 500 ? 'text-red-600' : 'text-emerald-600';
+
+                housesHtml += `
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition duration-300">
+                        
+                        <!-- Espace Réservé pour Image/Vidéo (Grande taille : h-96 = 384px) -->
+                        <div class="h-96 w-full bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-2 border-emerald-400">
+                            <span class="text-3xl mr-3">${icon}</span> GRANDE ZONE MÉDIA (Image/Vidéo locale)
+                        </div>
+
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-3">
+                                <h4 class="text-2xl font-extrabold text-gray-900">${house.title}</h4>
+                                <span class="bg-emerald-100 text-emerald-800 text-sm font-semibold px-3 py-1 rounded-full">${house.bedrooms} Ch.</span>
+                            </div>
+                            
+                            <p class="text-gray-700 mb-4 text-sm leading-relaxed">${house.description}</p>
+
+                            <!-- Prix & Référence -->
+                            <div class="mb-4 pt-2 border-t border-gray-100">
+                                <span class="text-3xl font-extrabold ${priceDisplay}">${house.price.toLocaleString()}$</span>
+                                <span class="text-sm text-gray-500 ml-2">/mois</span>
+                                <p class="text-xs text-gray-400 mt-1 font-mono">Référence: <span class="font-bold text-gray-600">${house.id}</span></p>
+                            </div>
+
+                            <!-- Appel à l'Action: Redirection WhatsApp -->
+                            <button onclick="orderCommissionnaireNumber('${house.id}', 3)"
+                                    class="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition duration-300 shadow-md shadow-red-300 flex items-center justify-center space-x-2">
+                                <span>Accès au Contact Commissionnaire (<span class="font-extrabold">$3</span>)</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+
+            // Mettre à jour et afficher le panneau de résultats
+            resultDisplay.classList.remove('hidden');
+            resultDisplay.innerHTML = `
+                <div class="p-6 bg-white rounded-xl shadow-2xl border-t-8 border-emerald-600 transition-all duration-300">
+                    <h3 class="text-3xl font-bold text-emerald-700 mb-2">Catalogue Détaillé: ${communeName}</h3>
+                    <p class="text-lg text-gray-700 mb-8">
+                        Découvrez notre sélection de 10 biens disponibles dans le district de <span class="font-semibold">${districtName}</span>.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        ${housesHtml}
+                    </div>
+
+                    <button onclick="document.getElementById('result-display').classList.add('hidden')"
+                            class="mt-10 px-6 py-3 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600 transition shadow-md">
+                        Fermer la recherche détaillée
+                    </button>
+                </div>
+            `;
+            
+            // Faire défiler l'écran vers la zone de résultats pour une meilleure UX
+            resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Données des districts et communes (inchangées)
+        const districtsData = {
+            'Lukunga': ['Gombe', 'Kinshasa', 'Lingwala', 'Kintambo', 'Ngaliema', 'Mont-Ngafula', 'Selembao (partiel)'],
+            'Mont-Amba': ['Lemba', 'Limete', 'Matete', 'Kisenso', 'Ngaba', 'Mont-Ngafula (partiel)'],
+            'Tshangu': ['Masina', 'Ndjili', 'Kimbanseke', 'Maluku', 'Nsele'],
+            'Funa': ['Bandalungwa', 'Kalamu', 'Bumbu', 'Makala', 'Ngiri-Ngiri', 'Kasa-Vubu']
+        };
+
+        // Fonction pour initialiser les menus déroulants et les propriétés lors du chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Initialisation des menus déroulants
+            Object.keys(districtsData).forEach(district => {
+                const selectElement = document.getElementById(`select-${district.replace('-', '').toLowerCase()}`);
+                if (selectElement) {
+                    // Ajouter l'option par défaut
+                    selectElement.innerHTML = `<option value="" disabled selected>Sélectionnez une commune</option>`;
+                    
+                    // Ajouter les options de commune
+                    districtsData[district].forEach(commune => {
+                        const option = document.createElement('option');
+                        option.value = commune;
+                        option.textContent = commune;
+                        selectElement.appendChild(option);
+                    });
+                }
+            });
+            // 2. Rendu des 10 propriétés mises en avant
+            renderFeaturedProperties();
+        });
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- En-tête (Header) -->
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-wider">
+                MAISONSDUJOUR
+            </h1>
+            
+            <!-- Conteneur pour le bouton Commissionnaire et les liens de navigation -->
+            <div class="flex items-center space-x-3 sm:space-x-4">
+                
+                <!-- 1. Lien Espace Commissionnaire (Toujours visible) -->
+                <a href="commissionnaire_submission.html" 
+                   class="bg-red-600 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:bg-red-700 transition shadow-lg font-bold text-xs sm:text-sm">
+                    Espace Commissionnaire
+                </a>
+
+                <!-- 2. Liens de Navigation Internes (Visibles uniquement sur grand écran) -->
+                <nav class="hidden sm:block space-x-2">
+                    <a href="#catalogue-districts" class="text-gray-600 hover:text-emerald-500 px-2 py-2 rounded-md font-medium transition">Par District</a>
+                    <a href="#featured-catalogue" class="text-gray-600 hover:text-emerald-500 px-2 py-2 rounded-md font-medium transition">À la Une</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section Principale: Catalogue de la Semaine -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <h2 id="catalogue" class="text-4xl font-bold text-gray-800 mb-4 border-b-2 border-emerald-300 pb-2">
+            🏡 Catalogue de la Semaine
+        </h2>
+        <p class="text-xl text-gray-600 mb-10">
+            Explorez les meilleures opportunités immobilières classées par districts de Kinshasa.
+        </p>
+
+        <!-- Zone de message pour les actions de l'utilisateur (Ex: notification WhatsApp) -->
+        <div id="message-box" class="my-6">
+            <!-- Contenu inséré par JavaScript (notification de redirection) -->
+        </div>
+        
+        <!-- Séparateur et Titre de la Recherche par District -->
+        <hr class="my-12 border-gray-200">
+        <h2 id="catalogue-districts" class="text-3xl font-bold text-gray-800 mb-8">Recherche Détaillée par District</h2>
+
+
+        <!-- Conteneur des Résultats (Initialement caché) -->
+        <div id="result-display" class="hidden my-12 transition-all duration-500">
+            <!-- Le contenu sera inséré ici par JavaScript lors de la sélection d'une commune -->
+        </div>
+
+        <!-- Grille des Districts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+            <!-- 1. District de Lukunga -->
+            <div class="bg-white rounded-xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] p-6 border-t-4 border-red-500">
+                <h3 class="text-2xl font-extrabold text-red-600 mb-3">District de Lukunga</h3>
+                <p class="text-gray-600 mb-4 text-sm">Cœur historique et administratif, abritant des quartiers chics et des institutions clés.</p>
+                <label for="select-lukunga" class="block text-sm font-medium text-gray-700 mb-2">Rechercher par Commune :</label>
+                <select id="select-lukunga" 
+                        onchange="displayCommuneHouses('Lukunga', this)"
+                        class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-lg rounded-lg bg-gray-50 transition duration-150 ease-in-out cursor-pointer">
+                    <!-- Options ajoutées par JS -->
+                </select>
+            </div>
+
+            <!-- 2. District de Mont-Amba -->
+            <div class="bg-white rounded-xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] p-6 border-t-4 border-blue-500">
+                <h3 class="text-2xl font-extrabold text-blue-600 mb-3">District de Mont-Amba</h3>
+                <p class="text-gray-600 mb-4 text-sm">Zone universitaire et commerciale, un pôle d'activité en pleine expansion.</p>
+                <label for="select-montamba" class="block text-sm font-medium text-gray-700 mb-2">Rechercher par Commune :</label>
+                <select id="select-montamba" 
+                        onchange="displayCommuneHouses('Mont-Amba', this)"
+                        class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-lg rounded-lg bg-gray-50 transition duration-150 ease-in-out cursor-pointer">
+                    <!-- Options ajoutées par JS -->
+                </select>
+            </div>
+
+            <!-- 3. District de Tshangu -->
+            <div class="bg-white rounded-xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] p-6 border-t-4 border-green-500">
+                <h3 class="text-2xl font-extrabold text-green-600 mb-3">District de Tshangu</h3>
+                <p class="text-gray-600 mb-4 text-sm">La grande périphérie, caractérisée par une forte densité et des zones en développement.</p>
+                <label for="select-tshangu" class="block text-sm font-medium text-gray-700 mb-2">Rechercher par Commune :</label>
+                <select id="select-tshangu" 
+                        onchange="displayCommuneHouses('Tshangu', this)"
+                        class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-lg rounded-lg bg-gray-50 transition duration-150 ease-in-out cursor-pointer">
+                    <!-- Options ajoutées par JS -->
+                </select>
+            </div>
+
+            <!-- 4. District de Funa -->
+            <div class="bg-white rounded-xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] p-6 border-t-4 border-purple-500">
+                <h3 class="text-2xl font-extrabold text-purple-600 mb-3">District de Funa</h3>
+                <p class="text-gray-600 mb-4 text-sm">Vibrante et centrale, c'est une zone de forte activité commerciale et de transport.</p>
+                <label for="select-funa" class="block text-sm font-medium text-gray-700 mb-2">Rechercher par Commune :</label>
+                <select id="select-funa" 
+                        onchange="displayCommuneHouses('Funa', this)"
+                        class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-lg rounded-lg bg-gray-50 transition duration-150 ease-in-out cursor-pointer">
+                    <!-- Options ajoutées par JS -->
+                </select>
+            </div>
+
+        </div> <!-- Fin de la Grille des Districts -->
+
+        <!-- Section des 10 Propriétés Mises en Avant (Catalogue Rotatif) -->
+        <section id="featured-catalogue" class="my-12">
+            <!-- Les cartes de propriétés seront générées ici par JavaScript (renderFeaturedProperties) -->
+        </section>
+
+    </main>
+
+    <!-- Pied de Page (Footer) -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-sm">
+            &copy; 2025 MAISONSDUJOUR. Tous droits réservés. | Conçu pour le Catalogue de la Semaine à Kinshasa.
+        </div>
+    </footer>
+
+</body>
+</html>
